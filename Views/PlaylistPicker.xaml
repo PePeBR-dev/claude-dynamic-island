@@ -1,0 +1,79 @@
+<UserControl x:Class="ClaudeIsland.Views.PlaylistPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <!-- uma playlist: capa, nome e quantas músicas; o canto mostra o resultado -->
+    <DataTemplate x:Key="PlaylistCard">
+      <Button Style="{StaticResource PillButton}" Background="#12FFFFFF" Height="58" Margin="0,0,7,7" Padding="7" HorizontalContentAlignment="Stretch"
+              ToolTip="{Binding Name}" Click="Card_Click">
+        <Grid Width="193">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Border CornerRadius="8" Background="#1CFFFFFF" Width="44" Height="44">
+            <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="16" Opacity="0.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <Border CornerRadius="8" Width="44" Height="44"><Border.Background><ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill"/></Border.Background></Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,4,0">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Note" Text="{Binding Note}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+          </StackPanel>
+          <Border x:Name="Badge" Grid.Column="2" Width="22" Height="22" CornerRadius="11" Background="#1FFFFFFF" VerticalAlignment="Center">
+            <TextBlock x:Name="Mark" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </Grid>
+      </Button>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding State}" Value="Busy"><Setter TargetName="Mark" Property="Text" Value="&#xE712;"/></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Done">
+          <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/><Setter TargetName="Badge" Property="Background" Value="#1DB954"/>
+          <Setter TargetName="Note" Property="Foreground" Value="#4BE07F"/><Setter TargetName="Note" Property="Opacity" Value="1"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Already">
+          <Setter TargetName="Badge" Property="Background" Value="#66FFC94D"/>
+          <Setter TargetName="Note" Property="Foreground" Value="#FFC94D"/><Setter TargetName="Note" Property="Opacity" Value="1"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Error">
+          <Setter TargetName="Mark" Property="Text" Value="&#xE72C;"/><Setter TargetName="Badge" Property="Background" Value="#C23B3B"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Border Background="#FF0B0B0E" CornerRadius="14">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <!-- a música -->
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Button Style="{StaticResource IconButton}" Content="&#xE72B;" Click="Close_Click" FontSize="14" ToolTip="Voltar" AutomationProperties.Name="Voltar"/>
+        <Border Grid.Column="1" CornerRadius="9" Width="44" Height="44" Margin="6,0,0,0" Background="#1CFFFFFF">
+          <Border CornerRadius="9"><Border.Background><ImageBrush x:Name="TrackArt" Stretch="UniformToFill"/></Border.Background></Border>
+        </Border>
+        <StackPanel Grid.Column="2" Margin="12,0,8,0" VerticalAlignment="Center">
+          <TextBlock x:Name="TrackName" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="TrackArtist" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- busca e nova playlist -->
+      <Grid x:Name="Tools" Grid.Row="1" Margin="0,10,7,8">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid>
+          <TextBox x:Name="Filter" TextChanged="Filter_Changed" KeyDown="Filter_KeyDown" MaxLength="100" AutomationProperties.Name="Buscar playlist"/>
+          <TextBlock x:Name="FilterHint" Text="Buscar playlist…" Opacity="0.45" VerticalAlignment="Center" Margin="13,0,0,0" IsHitTestVisible="False"/>
+        </Grid>
+        <Button x:Name="NewBtn" Grid.Column="1" Style="{StaticResource PillButton}" Content="+  Nova playlist" Margin="8,0,0,0" Click="New_Click"/>
+      </Grid>
+
+      <Grid Grid.Row="2">
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <ItemsControl x:Name="Cards" ItemTemplate="{StaticResource PlaylistCard}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" VerticalAlignment="Top"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
+        <TextBlock x:Name="Status" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="430"/>
+      </Grid>
+      <TextBlock x:Name="ErrorText" Grid.Row="3" Foreground="#FF9C8F" FontSize="11.5" TextWrapping="Wrap" MaxHeight="48" Margin="4,4,4,0" Visibility="Collapsed"/>
+    </Grid>
+  </Border>
+</UserControl>

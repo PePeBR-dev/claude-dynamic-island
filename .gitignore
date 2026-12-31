@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+*.zip
+*.rar
+*.exe
+# Nunca enviar chaves ou logins
+credentials.json
+settings.json
+token*.json
+.env

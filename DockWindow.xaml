@@ -1,0 +1,81 @@
+<Window x:Class="ClaudeIsland.DockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Claude Island Dock" SizeToContent="WidthAndHeight"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ShowActivated="False" ResizeMode="NoResize"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" Focusable="False"
+        TextElement.Foreground="White" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12">
+
+  <Window.Resources>
+    <Style x:Key="DockButton" TargetType="Button">
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.75">
+              <Border x:Name="Hover" CornerRadius="11" Background="#26FFFFFF" Opacity="0"/>
+
+              <Image x:Name="Ico" Source="{Binding Icon}" Width="28" Height="28" Margin="0,0,0,3"
+                     RenderOptions.BitmapScalingMode="HighQuality"/>
+
+              <!-- botão Iniciar: logo de 4 quadrados -->
+              <Grid x:Name="Logo" Width="17" Height="17" Margin="0,0,0,3" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Rectangle Fill="#FF6CB6FF" Margin="0,0,1,1"/>
+                <Rectangle Fill="#FF6CB6FF" Grid.Column="1" Margin="1,0,0,1"/>
+                <Rectangle Fill="#FF6CB6FF" Grid.Row="1" Margin="0,1,1,0"/>
+                <Rectangle Fill="#FF6CB6FF" Grid.Row="1" Grid.Column="1" Margin="1,1,0,0"/>
+              </Grid>
+
+              <!-- indicador de app aberto -->
+              <Border x:Name="Dot" Width="4" Height="4" CornerRadius="2" Background="#B3FFFFFF"
+                      VerticalAlignment="Bottom" Margin="0,0,0,1" Visibility="Collapsed"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Hover" Property="Opacity" Value="1"/>
+                <Setter TargetName="Root" Property="RenderTransform">
+                  <Setter.Value><ScaleTransform ScaleX="1.16" ScaleY="1.16"/></Setter.Value>
+                </Setter>
+              </Trigger>
+              <DataTrigger Binding="{Binding IsStart}" Value="True">
+                <Setter TargetName="Ico" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Logo" Property="Visibility" Value="Visible"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Running}" Value="True">
+                <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Active}" Value="True">
+                <Setter TargetName="Dot" Property="Width" Value="14"/>
+                <Setter TargetName="Dot" Property="Background" Value="White"/>
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <!-- a pílula preta -->
+  <Border x:Name="Pill" Background="#F2050507" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="19" Padding="8,6">
+    <ItemsControl x:Name="Strip" ItemsSource="{Binding Items}" Focusable="False"
+                  PreviewMouseLeftButtonDown="Strip_Down" PreviewMouseMove="Strip_Move"
+                  PreviewMouseLeftButtonUp="Strip_Up" LostMouseCapture="Strip_LostCapture">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Style="{StaticResource DockButton}" ToolTip="{Binding Title}"
+                  Click="Item_Click" MouseRightButtonUp="Item_RightClick" PreviewMouseDown="Item_MouseDown"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Border>
+</Window>

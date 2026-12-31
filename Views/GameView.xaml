@@ -1,0 +1,42 @@
+<UserControl x:Class="ClaudeIsland.Views.GameView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,6,0">
+
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Modo Jogo" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock x:Name="ModeText" Opacity="0.55" FontSize="11"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button x:Name="FreeBtn" Style="{StaticResource PillButton}" Content="🧹 Liberar RAM" Click="Free_Click" Margin="0,0,6,0"/>
+          <Button x:Name="ModeBtn" Style="{StaticResource PillButton}" Content="🎮 Ligar" Click="Mode_Click"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- RAM -->
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock x:Name="RamText" FontWeight="SemiBold"/>
+        <TextBlock x:Name="SelfText" Grid.Column="1" Opacity="0.55" FontSize="11"/>
+      </Grid>
+      <ProgressBar x:Name="RamBar" Style="{StaticResource SlimBar}" Maximum="100" Margin="0,5,0,0"/>
+
+      <!-- CPU -->
+      <Grid Margin="0,10,0,0">
+        <TextBlock x:Name="CpuText" FontWeight="SemiBold"/>
+      </Grid>
+      <ProgressBar x:Name="CpuBar" Style="{StaticResource SlimBar}" Maximum="100" Margin="0,5,0,0"/>
+      <TextBlock x:Name="CpuTop" Opacity="0.65" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+      <TextBlock Text="Quem mais usa memória" Opacity="0.5" FontSize="11" Margin="2,12,0,4"/>
+      <StackPanel x:Name="ProcList"/>
+
+      <TextBlock x:Name="StatusText" Opacity="0.8" FontSize="11.5" TextWrapping="Wrap" Margin="2,8,0,0"/>
+      <TextBlock Opacity="0.45" FontSize="10.5" TextWrapping="Wrap" Margin="2,8,0,0"
+                 Text="Isto não é overclock de hardware: o modo jogo libera RAM de programas parados, coloca o Windows em alto desempenho e dá prioridade um pouco maior ao Minecraft (javaw). Ao desligar, o plano de energia anterior volta."/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

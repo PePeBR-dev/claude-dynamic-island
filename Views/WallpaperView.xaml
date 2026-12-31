@@ -1,0 +1,45 @@
+<UserControl x:Class="ClaudeIsland.Views.WallpaperView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:ClaudeIsland.Controls">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,6,0">
+
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Wallpaper Engine" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock x:Name="StateText" Opacity="0.55" FontSize="11"/>
+        </StackPanel>
+        <Button Grid.Column="1" Style="{StaticResource PillButton}" Content="Abrir o Wallpaper Engine" Click="Open_Click" VerticalAlignment="Center"/>
+      </Grid>
+
+      <!-- controles -->
+      <UniformGrid Columns="6" Margin="-3,12,-3,0">
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE768;" Content="Tocar"   Tag="play"          Click="Ctl_Click" Margin="3,0"/>
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE769;" Content="Pausar"  Tag="pause"         Click="Ctl_Click" Margin="3,0"/>
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE893;" Content="Próximo" Tag="nextWallpaper" Click="Ctl_Click" Margin="3,0"/>
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE74F;" Content="Mudo"    Tag="mute"          Click="Ctl_Click" Margin="3,0"/>
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE767;" Content="Som"     Tag="unmute"        Click="Ctl_Click" Margin="3,0"/>
+        <Button Style="{StaticResource TileButton}" ctl:Fx.Glyph="&#xE71A;" Content="Parar"   Tag="stop"          Click="Ctl_Click" Margin="3,0"
+                ToolTip="Volta ao papel de parede normal do Windows"/>
+      </UniformGrid>
+      <!-- escolher wallpaper -->
+      <TextBlock Text="Trocar de wallpaper" Opacity="0.7" FontSize="12" Margin="2,14,0,5"/>
+      <Button Style="{StaticResource PillButton}" Content="Escolher arquivo do wallpaper…" Padding="13,9" Click="Pick_Click" HorizontalAlignment="Stretch"/>
+      <StackPanel x:Name="RecentList" Margin="0,4,0,0"/>
+
+      <!-- perfil -->
+      <TextBlock Text="Perfil salvo" Opacity="0.7" FontSize="12" Margin="2,14,0,5"/>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBox x:Name="ProfileBox" KeyDown="ProfileBox_KeyDown"/>
+        <Button Grid.Column="1" Style="{StaticResource PillButton}" Content="Aplicar" Click="Profile_Click" Margin="6,0,0,0"/>
+      </Grid>
+
+      <TextBlock x:Name="StatusText" Opacity="0.75" FontSize="11.5" TextWrapping="Wrap" Margin="2,10,0,0"/>
+      <Button x:Name="LocateBtn" Style="{StaticResource PillButton}" Content="Localizar wallpaper64.exe…" Click="Locate_Click"
+              Margin="0,6,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

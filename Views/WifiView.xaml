@@ -1,0 +1,46 @@
+<UserControl x:Class="ClaudeIsland.Views.WifiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- conexão atual -->
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Wi-Fi" Opacity="0.5" FontSize="11"/>
+        <TextBlock x:Name="CurrentText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Procurando…"/>
+      </StackPanel>
+      <Button x:Name="DisconnectBtn" Grid.Column="1" Style="{StaticResource PillButton}" Content="Desconectar" Margin="0,0,6,0"
+              VerticalAlignment="Center" Click="Disconnect_Click" Visibility="Collapsed"/>
+      <Button x:Name="RefreshBtn" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="Refresh_Click"
+              ToolTip="Procurar redes de novo"/>
+    </Grid>
+
+    <TextBlock x:Name="StatusText" Grid.Row="1" Opacity="0.7" FontSize="11.5" TextWrapping="Wrap" Margin="2,6,0,2"/>
+
+    <!-- redes -->
+    <ScrollViewer Grid.Row="2" Margin="0,4,0,0" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="NetList" Margin="0,0,6,0"/>
+    </ScrollViewer>
+
+    <!-- senha -->
+    <Border x:Name="PwPanel" Grid.Row="3" Visibility="Collapsed" Background="#1AFFFFFF" CornerRadius="10" Padding="10" Margin="0,8,0,0">
+      <StackPanel>
+        <TextBlock x:Name="PwTitle" FontWeight="SemiBold" Margin="0,0,0,6" TextTrimming="CharacterEllipsis"/>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <PasswordBox x:Name="PwBox" KeyDown="PwBox_KeyDown"/>
+          <Button Grid.Column="1" Style="{StaticResource PillButton}" Content="Conectar" Margin="6,0,0,0" Click="PwConnect_Click"/>
+          <Button Grid.Column="2" Style="{StaticResource PillButton}" Content="Cancelar" Margin="6,0,0,0" Click="PwCancel_Click"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

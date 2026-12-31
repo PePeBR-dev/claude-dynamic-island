@@ -1,0 +1,29 @@
+<UserControl x:Class="ClaudeIsland.Views.NotificationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Notificações" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="CountText" Opacity="0.55" FontSize="11"/>
+      </StackPanel>
+      <Button x:Name="ClearBtn" Grid.Column="1" Style="{StaticResource PillButton}" Content="Limpar tudo" Click="Clear_Click"
+              VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed" ToolTip="Apaga todas as notificações da Central do Windows"/>
+      <Button Grid.Column="2" Style="{StaticResource PillButton}" Content="Ajustes do Windows" Click="Settings_Click"
+              VerticalAlignment="Center" Margin="0,0,6,0"/>
+      <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="Refresh_Click" ToolTip="Atualizar"/>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <StackPanel x:Name="List" Margin="0,0,6,0"/>
+        <TextBlock x:Name="EmptyText" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="2,10,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

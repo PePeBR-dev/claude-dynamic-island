@@ -1,0 +1,17 @@
+CORRECOES APLICADAS — CLAUDE ISLAND
+
+1. Hub.cs: registrado GameService na classe Hub e inicializado em Hub.Init().
+2. Services/AppSettings.cs: adicionada a propriedade persistida GamePrevScheme usada pelo GameService.
+
+OBSERVACAO SOBRE OS ERROS DO WIFI:
+O WifiView.xaml incluído no ZIP original NÃO contém referências a Speed_Click, Turbo_Click ou Undo_Click.
+Ele referencia apenas Disconnect_Click, Refresh_Click, PwBox_KeyDown, PwConnect_Click e PwCancel_Click, e todos esses métodos existem em WifiView.xaml.cs.
+Portanto, esses três erros de Wi-Fi parecem vir de uma versão diferente do arquivo no seu computador. Compare/substitua o arquivo Views/WifiView.xaml pelo que acompanha este pacote, se esses botões não forem necessários.
+
+Não foi possível executar a compilação neste ambiente porque o SDK do .NET não está instalado aqui.
+
+
+3. CONTROLE POR VOZ — ABRIR PLAYLIST DO SPOTIFY
+Foi adicionado o comando spotify_playlist ao controle do PC. Quando você disser algo como “abra essa playlist”, “abra minha playlist” ou “toque a playlist que enviei”, a IA pode abrir diretamente no aplicativo Spotify a playlist compartilhada nesta conversa. O comando também aceita um link ou ID de outra playlist. Não exige conectar a API do Spotify nem ter Premium, pois apenas abre a playlist no aplicativo; a reprodução automática pode depender das configurações do próprio Spotify.
+
+Para aplicar: extraia o ZIP e execute Abrir-Claude-Island.bat. O script recompila o projeto e publica a versão atualizada. É necessário ter o SDK do .NET 8 instalado.
