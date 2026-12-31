@@ -1,0 +1,45 @@
+﻿CLAUDE ISLAND
+Uma ilha no topo da tela com música, volume, clima, agenda, notificações, Wi-Fi e IA,
+mais uma barra e um menu Iniciar novos (opcionais).
+
+PRECISA DE
+Windows 10 (versão 2004 ou mais nova) ou Windows 11, de 64 bits. Não precisa instalar mais nada.
+
+COMO INSTALAR
+1. Clique com o botão direito no ZIP e escolha "Extrair tudo".
+2. Abra a pasta extraída e dê dois cliques em Instalar.bat.
+3. Responda se quer usar também a barra e o menu Iniciar novos.
+
+O Windows pode avisar que não conhece o programa. Isso acontece porque ele foi feito por uma
+pessoa, sem assinatura digital paga. Só continue se você recebeu o arquivo direto de quem confia.
+
+COMO USAR
+- Passe o mouse no centro do topo da tela para abrir a ilha.
+- A barra nova aparece ao levar o mouse até a base da tela.
+- Com a barra ligada, a tecla Windows abre o menu Iniciar novo.
+- Para ter a barra do Windows de volta: engrenagem da ilha > Dock > desligue.
+- Para fechar: botão direito no ícone perto do relógio > Sair.
+
+JÁ FUNCIONA SEM CONFIGURAR
+Música, letra, volume, clima, notificações, Wi-Fi, medidores do PC, barra, menu Iniciar,
+histórico do que você copia e atalhos de pastas.
+
+PRECISA DA SUA CONTA (tudo na engrenagem da ilha)
+- IA: conecte sua conta do Claude (precisa do Claude Code ou do app do Claude instalado)
+  ou cole uma chave do Gemini, Groq, ChatGPT ou Claude.
+- Falar com a IA por voz: precisa de uma chave do Groq, Gemini ou ChatGPT, para entender a fala.
+- Playlists do Spotify: crie um app em developer.spotify.com e cole o Client ID.
+- Google Agenda: precisa de um arquivo credentials.json do Google Cloud.
+As contas ficam salvas só no seu computador.
+
+SOBRE A TECLA WINDOWS
+Para abrir o menu novo, a ilha percebe quando a tecla Windows é apertada sozinha.
+Ela não guarda nem envia o que você digita.
+
+SOBRE O QUE VOCÊ COPIA
+A ilha guarda os últimos itens copiados só na memória; eles somem quando ela fecha.
+Para não guardar: engrenagem da ilha > "Guardar o que eu copio" > desmarque.
+
+PARA REMOVER
+Abra Desinstalar.bat (também fica em %LOCALAPPDATA%\ClaudeIsland).
+Ele fecha a ilha e devolve a barra do Windows.

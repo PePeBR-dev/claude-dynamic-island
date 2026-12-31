@@ -2,6 +2,17 @@
 
 Uma "ilha dinâmica" para o Windows com a cara do Claude (rostinho que pisca e "pensa").
 
+## Baixar
+
+**[Baixar o instalador](https://github.com/PePeBR-dev/claude-dynamic-island/releases/latest/download/Claude-Dynamic-Island.zip)** (Windows 10 versão 2004 ou mais nova, ou Windows 11, 64 bits)
+
+1. Clique com o botão direito no ZIP e escolha **Extrair tudo**.
+2. Abra a pasta e dê dois cliques em `Instalar.bat`.
+
+O Windows pode avisar que não conhece o programa, porque ele não tem assinatura digital paga.
+
+## O que tem
+
 | Aba | O que faz |
 |---|---|
 | 🎵 Música | Botão **＋** adiciona a música que está tocando a uma playlist do Spotify. Capa, título, play/pause/próxima/anterior, barra de progresso, volume geral, hora e data. Usa a sessão de mídia do Windows → funciona com **Spotify** (app ou web), YouTube etc., sem chave de API |

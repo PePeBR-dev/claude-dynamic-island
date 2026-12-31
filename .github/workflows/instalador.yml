@@ -1,0 +1,42 @@
+name: Instalador
+
+# A cada atualização na main, compila a ilha e publica um instalador novo em Releases.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instalador
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compilar
+        run: dotnet publish ClaudeIsland.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -o "pacote/Claude Island/app"
+      - name: Montar o ZIP
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'pacote/Claude Island/app/ClaudeIsland.exe')) { throw 'ClaudeIsland.exe nao foi gerado' }
+          Copy-Item Instalador/* 'pacote/Claude Island/'
+          Compress-Archive -Path 'pacote/Claude Island' -DestinationPath Claude-Dynamic-Island.zip
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENSAGEM: ${{ github.event.head_commit.message }}
+        run: |
+          $texto = "Baixe **Claude-Dynamic-Island.zip**, extraia tudo e abra ``Instalar.bat``. Windows 10 (2004 ou mais novo) ou Windows 11, 64 bits.`n`n**O que mudou:** $env:MENSAGEM"
+          Set-Content notas.md $texto -Encoding utf8
+          gh release create "v1.0.${{ github.run_number }}" Claude-Dynamic-Island.zip --target "$env:GITHUB_SHA" --title "Claude Dynamic Island 1.0.${{ github.run_number }}" --notes-file notas.md --latest
+          if ($LASTEXITCODE -ne 0) { exit 1 }
