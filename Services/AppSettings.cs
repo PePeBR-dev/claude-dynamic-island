@@ -98,6 +98,12 @@ public sealed class AppSettings
     public List<string> StartPinned { get; set; } = new();
     public List<string> StartRecent { get; set; } = new();
 
+    // ---------- Abas ----------
+    /// <summary>Parar o mouse em cima de uma aba já abre, sem clicar.</summary>
+    public bool TabsOnHover { get; set; } = true;
+    /// <summary>Ordem escolhida das abas (vazia = original).</summary>
+    public List<string> TabOrder { get; set; } = new();
+
     // ---------- Copiados e pastas ----------
     /// <summary>Guarda (só na memória) o que você copia, para a aba Copiados.</summary>
     public bool ClipboardHistory { get; set; } = true;

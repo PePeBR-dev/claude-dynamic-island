@@ -27,6 +27,7 @@ public sealed class DiscordService : INotifyPropertyChanged
 {
     public const string RedirectUri = "http://127.0.0.1";
     static readonly string[] Scopes = { "rpc", "identify", "rpc.voice.read", "rpc.voice.write" };
+    const string CameraScope = "rpc.video.write";
     static readonly string[] ChannelEvents = { "VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", "SPEAKING_START", "SPEAKING_STOP" };
     static readonly HttpClient Http = MakeHttp();
 
@@ -67,6 +68,8 @@ public sealed class DiscordService : INotifyPropertyChanged
     public bool InChannel => ChannelId.Length > 0;
     public bool Muted { get; private set; }
     public bool Deafened { get; private set; }
+    /// <summary>O Discord deixou a ilha ligar e desligar a câmera.</summary>
+    public bool CanUseCamera { get; private set; }
     public string LastError { get; private set; } = "";
     public IReadOnlyList<DiscordPerson> People { get; private set; } = Array.Empty<DiscordPerson>();
     public bool IsSpeaking(string id) => _speaking.Contains(id);
@@ -101,13 +104,20 @@ public sealed class DiscordService : INotifyPropertyChanged
             if (!await OpenAsync(id, CancellationToken.None)) return (false, "Abra o Discord neste PC e tente de novo.");
 
             var verifier = B64Url(RandomNumberGenerator.GetBytes(48));
-            var auth = await SendAsync("AUTHORIZE", new
+            Task<JsonElement> Ask(string[] scopes) => SendAsync("AUTHORIZE", new
             {
                 client_id = id,
-                scopes = Scopes,
+                scopes,
                 code_challenge = B64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))),
                 code_challenge_method = "S256"
             }, timeoutSeconds: 180);
+
+            JsonElement auth;
+            try { auth = await Ask(Scopes.Append(CameraScope).ToArray()); }
+            catch (RpcException ex) when (ex.Message.Contains("scope", StringComparison.OrdinalIgnoreCase))
+            {
+                auth = await Ask(Scopes);             // sem a permissão da câmera, o resto continua funcionando
+            }
             var code = Str(auth, "code");
             if (code.Length == 0) return Fail("O Discord não devolveu a autorização.");
 
@@ -209,6 +219,8 @@ public sealed class DiscordService : INotifyPropertyChanged
     {
         var me = await SendAsync("AUTHENTICATE", new { access_token = await AccessTokenAsync() });
         if (me.TryGetProperty("user", out var u)) UserName = DisplayName(u);
+        CanUseCamera = me.TryGetProperty("scopes", out var granted) && granted.ValueKind == JsonValueKind.Array &&
+                       granted.EnumerateArray().Any(x => x.ValueKind == JsonValueKind.String && x.GetString() == CameraScope);
 
         await SendAsync("SUBSCRIBE", new { }, "VOICE_CHANNEL_SELECT");
         await SendAsync("SUBSCRIBE", new { }, "VOICE_SETTINGS_UPDATE");
@@ -222,6 +234,8 @@ public sealed class DiscordService : INotifyPropertyChanged
     // ------------------------------------------------------------------
     public Task ToggleMuteAsync() => DoAsync("SET_VOICE_SETTINGS", new { mute = !Muted });
     public Task ToggleDeafAsync() => DoAsync("SET_VOICE_SETTINGS", new { deaf = !Deafened });
+    /// <summary>Liga ou desliga. O Discord não informa se a câmera está ligada, só aceita a troca.</summary>
+    public Task ToggleCameraAsync() => DoAsync("TOGGLE_VIDEO", new { });
     public Task LeaveAsync() => DoAsync("SELECT_VOICE_CHANNEL", new { channel_id = (string?)null });
 
     async Task DoAsync(string cmd, object args)
