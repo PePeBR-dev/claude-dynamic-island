@@ -16,11 +16,12 @@ O Windows pode avisar que não conhece o programa, porque ele não tem assinatur
 | Aba | O que faz |
 |---|---|
 | 🎵 Música | Botão **＋** adiciona a música que está tocando a uma playlist do Spotify. Capa, título, play/pause/próxima/anterior, barra de progresso, volume geral, hora e data. Usa a sessão de mídia do Windows → funciona com **Spotify** (app ou web), YouTube etc., sem chave de API |
-| 🔊 Volume | Volume geral + **um slider por app** (Chrome, Spotify, jogos…) com botão de mudo |
+| 🔊 Volume | Volume geral + **um slider por app** (Chrome, Spotify, jogos…) com botão de mudo, e escolha da saída de som (alto-falante, fone, headset, TV) |
 | 📅 Agenda | Calendário do mês, relógio grande, clima e eventos do **Google Agenda** |
 | 💬 Chat | Chat com streaming (Claude, ChatGPT, Gemini ou Groq). **Botão de microfone 🎙️**: clique, fale, fique em silêncio — ele transcreve e responde. Opcionalmente envia contexto (música, agenda, clima, desempenho) |
 | ✦ IAs | Conecta Claude, ChatGPT, Gemini e Groq, escolhe o modo (automático grátis ou uma IA fixa), testa a IA e ajusta a voz |
 | 📊 PC | CPU, RAM, GPU, disco, download e upload em tempo real |
+| 🎧 Discord | Canal de voz atual, quem está nele e quem está falando, com botões de mutar, ensurdecer, câmera e sair. Aparece depois de conectar |
 | ⚙️ Config | API key, cidade do clima, modo de visibilidade, iniciar com o Windows, Google |
 
 ## Comandos por voz ou texto ("abra o Spotify e toque minhas curtidas")
@@ -87,6 +88,14 @@ Como funciona: a IA responde e, junto, escreve comandos de uma **lista fixa** (a
 3. Copie o **Client ID** do app. (Em modo de desenvolvimento o Spotify exige que o dono do app tenha Premium; outros usuários precisam estar em *User Management*.)
 4. Na ilha: ⚙️ → *Spotify* → cole o Client ID → **Salvar e conectar** → autorize no navegador.
 5. Na aba Música, clique no **＋**, escolha a playlist (a última usada fica em primeiro, com ★). Só aparecem playlists que você pode editar.
+
+**Discord (canal de voz)**
+1. Com o Discord aberto no PC, entre em https://discord.com/developers/applications e clique em *New Application*.
+2. Na página *OAuth2*, ligue **Public Client**, adicione o Redirect `http://127.0.0.1` e salve.
+3. Copie o **Client ID** dessa mesma página.
+4. Na ilha: ⚙️ → *Discord* → cole o Client ID → **Salvar e conectar** → clique em *Autorizar* na janela que o Discord mostra.
+
+O Discord só libera o controle de voz para o dono do app e para quem ele convidar como testador, então cada pessoa cria o seu. Só funciona com o programa do Discord, não com o site.
 
 **Dock (barra de tarefas pequena)** – em ⚙️ → *Dock*, marque **Ativar o dock**. Use **Importar apps fixados do Windows** para trazer os atalhos da pasta de fixados; como o Windows não documenta uma API pública para recuperar a ordem visual exata, a importação organiza os atalhos alfabeticamente. Ao detectar um app recém-aberto ou ao clicar para abrir/restaurar/minimizar, o ícone dá um salto animado estilo macOS. A animação da janela externa continua sendo controlada pelo Windows e pelas configurações de efeitos visuais do sistema. Aparece uma pílula preta, centralizada na base da tela, com o botão Iniciar, os apps fixados e os apps abertos (a bolinha embaixo indica que está aberto; a comprida, que é o app em foco). Clique abre/minimiza (com várias janelas, alterna entre elas), clique do meio abre outra janela, clique direito fixa/desafixa, move ou fecha. **Escolher a posição:** arraste um ícone para a esquerda ou direita e solte onde quiser (os vizinhos se afastam para abrir espaço); ou use o clique direito → *Mover para a esquerda / direita / início / fim*. Mover um app o **fixa** naquela posição: ele fica no mesmo lugar mesmo fechado, e os apps abertos não fixados aparecem depois dos fixados. A ordem fica salva em `settings.json` (`DockPinned`). Apps da Microsoft Store sem caminho de executável não podem ser fixados/movidos. Some sozinha quando há app em tela cheia. *Esconder a barra de tarefas do Windows* deixa só o dock; a Claude Island tenta expandir a área útil do monitor principal e verifica se o Explorer restaurou a faixa reservada. O Windows ainda pode impor limitações em configurações com múltiplos monitores ou políticas do Explorer. A bandeja e o relógio do Windows ficam escondidos junto: desmarque a opção para trazê-los de volta (a ilha também mostra hora e bateria). Se o app for encerrado de forma abrupta, a barra volta na próxima vez que a ilha abrir.
 

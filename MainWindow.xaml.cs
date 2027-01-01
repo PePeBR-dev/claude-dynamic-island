@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -73,7 +74,11 @@ public partial class MainWindow : Window
         _mediaDelay.Tick += (_, _) => { _mediaDelay.Stop(); OnMediaSettled(); };
         Hub.Media.PropertyChanged += (_, _) => { _mediaDelay.Stop(); _mediaDelay.Start(); };
 
+        Hub.Discord.PropertyChanged += (_, _) => UpdateDiscordTab();
+        UpdateDiscordTab();
+
         SizeWindow(PillW + 16, PillH + 4);
+        PrepareTabs();
         TabMusic.IsChecked = true;
 
         SourceInitialized += OnSourceInitialized;
@@ -339,6 +344,7 @@ public partial class MainWindow : Window
         {
             case IslandState.Expanded:
             {
+                _expandedAt = DateTime.UtcNow;
                 EnsureContent();
                 Hub.Audio.SetActive(true);
                 ShowNative(true);
@@ -478,6 +484,7 @@ public partial class MainWindow : Window
                 "agenda" => new AgendaView(),
                 "weather" => new WeatherView(),
                 "claude" => new ClaudeView(),
+                "tabs" => new SubPage("Ordem das abas", new TabsView(), () => ShowTab("settings")),
                 "ai" => new SubPage("Escolher IA", new AiView(), () => ShowTab("settings")),
                 "voice" => new SubPage("Microfone e voz", new VoiceView(), () => ShowTab("settings")),
                 "notifs" => new NotificationsView(),
@@ -485,6 +492,7 @@ public partial class MainWindow : Window
                 "wifi" => new WifiView(),
                 "wallpaper" => new WallpaperView(),
                 "stats" => new StatsView(),
+                "discord" => new DiscordView(),
                 _ => new SettingsView()
             };
             _views[key] = view;
@@ -502,19 +510,88 @@ public partial class MainWindow : Window
         }
     }
 
+    void UpdateDiscordTab()
+    {
+        bool on = Hub.Discord.IsLinked;
+        // desconectou com a aba aberta: volta para a música
+        if (!on && TabDiscord.IsChecked == true) TabMusic.IsChecked = true;
+        var show = on ? Visibility.Visible : Visibility.Collapsed;
+        if (TabDiscord.Visibility == show) return;
+        TabDiscord.Visibility = show;
+        MoveTabMark(TabPos(_currentKey));                    // as abas depois dela andaram
+    }
+
+    // ---------- trocar de aba só passando o mouse ----------
+    readonly DispatcherTimer _hover = new() { Interval = TimeSpan.FromMilliseconds(170) };   // só cruzar por cima não troca
+    RadioButton? _hoverTab;
+    DateTime _expandedAt;
+    List<string> _originalTabs = new();
+
+    void PrepareTabs()
+    {
+        _originalTabs = Tabs.Children.OfType<RadioButton>().Select(KeyOf).ToList();
+        foreach (var b in Tabs.Children.OfType<RadioButton>().Append(TabSettings))
+        {
+            b.MouseEnter += (s, _) =>
+            {
+                _hover.Stop();
+                // ao abrir, o mouse já chega em cima das abas: espera você escolher uma
+                if (!Hub.Settings.TabsOnHover || _state != IslandState.Expanded || (DateTime.UtcNow - _expandedAt).TotalMilliseconds < 500) return;
+                _hoverTab = (RadioButton)s;
+                _hover.Start();
+            };
+            b.MouseLeave += (_, _) => _hover.Stop();
+        }
+        _hover.Tick += (_, _) =>
+        {
+            _hover.Stop();
+            bool writing = IsActive && Keyboard.FocusedElement is TextBox { Text.Length: > 0 };   // não interrompe quem está digitando
+            if (_hoverTab == null || writing || Mouse.LeftButton == MouseButtonState.Pressed || _state != IslandState.Expanded) return;
+            _hoverTab.IsChecked = true;
+        };
+        ApplyTabOrder();
+    }
+
+    // ---------- ordem das abas ----------
+    static string KeyOf(RadioButton b) => b.Tag as string ?? "";
+    List<RadioButton> ShownTabs() => Tabs.Children.OfType<RadioButton>().Where(b => b.Visibility == Visibility.Visible).ToList();
+
+    public string[] TabKeys() => ShownTabs().Select(KeyOf).ToArray();
+
+    /// <summary>Guarda a ordem escolhida e já arruma as abas. Vazia = ordem original.</summary>
+    public void SetTabOrder(IEnumerable<string> keys)
+    {
+        Hub.Settings.TabOrder = keys.ToList();
+        Hub.Settings.Save();
+        ApplyTabOrder();
+        MoveTabMark(TabPos(_currentKey));
+    }
+
+    void ApplyTabOrder()
+    {
+        var order = Hub.Settings.TabOrder;
+        // aba que não está na lista (nova, ou o Discord desconectado) vai para o fim
+        var sorted = Tabs.Children.OfType<RadioButton>()
+            .OrderBy(b => order.IndexOf(KeyOf(b)) is >= 0 and var i ? i : 1000 + _originalTabs.IndexOf(KeyOf(b))).ToList();
+        if (sorted.SequenceEqual(Tabs.Children.OfType<RadioButton>())) return;
+        Tabs.Children.Clear();
+        foreach (var b in sorted) Tabs.Children.Add(b);
+    }
+
     int _tabAt = -1;
 
     /// <summary>Posição da aba no cabeçalho; Configurações e suas páginas vêm depois da última.</summary>
     int TabPos(string key)
     {
-        for (int i = 0; i < Tabs.Children.Count; i++)
-            if (Tabs.Children[i] is RadioButton { Tag: string k } && k == key) return i;
-        return Tabs.Children.Count + (key == "settings" ? 0 : 1);
+        var shown = ShownTabs();
+        int i = shown.FindIndex(b => KeyOf(b) == key);
+        return i >= 0 ? i : shown.Count + (key == "settings" ? 0 : 1);
     }
 
     void MoveTabMark(int at)
     {
-        bool shown = at < Tabs.Children.Count, wasShown = _tabAt >= 0 && _tabAt < Tabs.Children.Count;
+        int count = ShownTabs().Count;
+        bool shown = at < count, wasShown = _tabAt >= 0 && _tabAt < count;
         _tabAt = at;
         TabMark.BeginAnimation(OpacityProperty, new DoubleAnimation(shown ? 1 : 0, TimeSpan.FromMilliseconds(160)));
         if (!shown) return;

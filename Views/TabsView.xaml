@@ -1,0 +1,31 @@
+<UserControl x:Class="ClaudeIsland.Views.TabsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,6,8">
+      <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="Ordem original" FontSize="12" Padding="12,5" Click="Reset_Click"/>
+      <TextBlock Text="Arraste uma aba ou use as setas. A de cima fica primeiro." Opacity="0.6" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <ItemsControl x:Name="List" Focusable="False" Background="Transparent" MouseMove="List_Move" MouseLeftButtonUp="List_Up" LostMouseCapture="List_Lost">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border x:Name="Row" Height="34" CornerRadius="10" Background="#12FFFFFF" Margin="0,0,6,4" Cursor="SizeNS" MouseLeftButtonDown="Row_Down">
+              <DockPanel Margin="12,0,5,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70D;" FontSize="10" Width="26" Height="26" Click="Down_Click"
+                        ToolTip="Descer" AutomationProperties.Name="Descer"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="10" Width="26" Height="26" Click="Up_Click"
+                        ToolTip="Subir" AutomationProperties.Name="Subir"/>
+                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15" Opacity="0.75" Width="28" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </Border>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Held}" Value="True"><Setter TargetName="Row" Property="Background" Value="#33FFFFFF"/></DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

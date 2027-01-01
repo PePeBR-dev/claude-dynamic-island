@@ -52,6 +52,17 @@ public sealed class AppSettings
     /// <summary>ID da playlist aberta quando você pede "abra minha playlist" (vazio = a IA pergunta qual).</summary>
     public string SpotifyDefaultPlaylist { get; set; } = "";
 
+    // ---------- Discord (canal de voz) ----------
+    public string DiscordClientId { get; set; } = "";
+    public string DiscordRefreshProtected { get; set; } = "";
+    public string DiscordAccessProtected { get; set; } = "";
+    public DateTime DiscordExpires { get; set; } = DateTime.MinValue;
+
+    [JsonIgnore]
+    public string DiscordRefresh { get => Unprotect(DiscordRefreshProtected); set => DiscordRefreshProtected = Protect(value); }
+    [JsonIgnore]
+    public string DiscordAccess { get => Unprotect(DiscordAccessProtected); set => DiscordAccessProtected = Protect(value); }
+
     [JsonIgnore]
     public string GoogleWeatherKey
     {
@@ -86,6 +97,12 @@ public sealed class AppSettings
     public bool StartSeeded { get; set; } = false;
     public List<string> StartPinned { get; set; } = new();
     public List<string> StartRecent { get; set; } = new();
+
+    // ---------- Abas ----------
+    /// <summary>Parar o mouse em cima de uma aba já abre, sem clicar.</summary>
+    public bool TabsOnHover { get; set; } = true;
+    /// <summary>Ordem escolhida das abas (vazia = original).</summary>
+    public List<string> TabOrder { get; set; } = new();
 
     // ---------- Copiados e pastas ----------
     /// <summary>Guarda (só na memória) o que você copia, para a aba Copiados.</summary>

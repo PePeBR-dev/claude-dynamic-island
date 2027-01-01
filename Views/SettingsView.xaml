@@ -39,6 +39,18 @@
           <Button x:Name="SpotifyOffBtn" Style="{StaticResource PillButton}" Content="Desconectar" Margin="6,0,0,0" Click="SpotifyOff_Click"/>
         </StackPanel>
         </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>
+        <TextBlock Text="Discord (canal de voz)" Style="{StaticResource SectionTitle}"/>
+        <TextBox x:Name="DiscordIdBox" ToolTip="Application ID (Client ID) do seu app no portal do Discord"/>
+        <TextBlock Text="Crie um app no portal do Discord e, na página OAuth2, ligue Public Client e adicione o Redirect: http://127.0.0.1"
+                   Opacity="0.5" FontSize="10.5" TextWrapping="Wrap" Margin="2,3,0,0"/>
+        <TextBlock x:Name="DiscordStatus" Opacity="0.75" FontSize="11.5" TextWrapping="Wrap" Margin="2,4,0,0"/>
+        <WrapPanel Margin="0,6,0,0">
+          <Button x:Name="DiscordBtn" Style="{StaticResource PillButton}" Content="Salvar e conectar" Margin="0,0,6,6" Click="Discord_Click"/>
+          <Button x:Name="DiscordOffBtn" Style="{StaticResource PillButton}" Content="Desconectar" Margin="0,0,6,6" Click="DiscordOff_Click"/>
+          <Button Style="{StaticResource PillButton}" Content="Abrir o portal" Margin="0,0,0,6" Click="DiscordPortal_Click"/>
+        </WrapPanel>
+        </StackPanel></Border>
       </StackPanel>
 
       <!-- coluna direita -->
@@ -76,6 +88,12 @@
         <CheckBox x:Name="FullscreenChk" Content="Esconder em jogos e vídeos em tela cheia" Checked="Option_Changed" Unchecked="Option_Changed"/>
         <CheckBox x:Name="ClipsChk" Content="Guardar o que eu copio (some ao fechar a ilha)" Checked="Option_Changed" Unchecked="Option_Changed"/>
         <CheckBox x:Name="AutoStart" Content="Iniciar com o Windows" Checked="Option_Changed" Unchecked="Option_Changed"/>
+
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>
+        <TextBlock Text="Abas" Style="{StaticResource SectionTitle}"/>
+        <CheckBox x:Name="HoverChk" Content="Trocar de aba só passando o mouse" Checked="Option_Changed" Unchecked="Option_Changed"/>
+        <Button Style="{StaticResource PillButton}" Content="Mudar a ordem das abas" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenTabs_Click"/>
 
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>

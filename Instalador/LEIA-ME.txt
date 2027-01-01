@@ -30,6 +30,8 @@ PRECISA DA SUA CONTA (tudo na engrenagem da ilha)
 - Falar com a IA por voz: precisa de uma chave do Groq, Gemini ou ChatGPT, para entender a fala.
 - Playlists do Spotify: crie um app em developer.spotify.com e cole o Client ID.
 - Google Agenda: precisa de um arquivo credentials.json do Google Cloud.
+- Discord (ver e controlar a chamada): crie um app em discord.com/developers/applications. Na página
+  OAuth2, ligue Public Client, adicione o Redirect http://127.0.0.1 e cole o Client ID na ilha.
 As contas ficam salvas só no seu computador.
 
 SOBRE A TECLA WINDOWS

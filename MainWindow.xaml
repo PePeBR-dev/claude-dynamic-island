@@ -125,6 +125,8 @@
               <RadioButton x:Name="TabWifi"    Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE701;" Tag="wifi"    ToolTip="Wi-Fi: escolher a rede" Checked="Tab_Checked"/>
               <RadioButton x:Name="TabWallpaper" Style="{StaticResource TabImageIcon}" GroupName="tabs" Tag="wallpaper" ToolTip="Wallpaper Engine" Checked="Tab_Checked"/>
               <RadioButton x:Name="TabStats"  Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE9D2;" Tag="stats"  ToolTip="Desempenho do PC" Checked="Tab_Checked"/>
+              <!-- só aparece depois de conectar -->
+              <RadioButton x:Name="TabDiscord" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE95B;" Tag="discord" ToolTip="Discord: canal de voz" Checked="Tab_Checked" Visibility="Collapsed"/>
             </StackPanel>
 
             <RadioButton x:Name="TabSettings" Grid.Column="2" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE713;" Tag="settings"

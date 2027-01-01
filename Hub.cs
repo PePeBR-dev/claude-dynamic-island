@@ -28,6 +28,7 @@ internal static class Hub
     public static VoiceService Voice { get; private set; } = null!;
     public static CallService Call { get; private set; } = null!;
     public static SpotifyService Spotify { get; private set; } = null!;
+    public static DiscordService Discord { get; private set; } = null!;
     public static DockService Dock { get; private set; } = null!;
     public static StartMenuService Start { get; private set; } = null!;
     public static ClipboardService Clips { get; private set; } = null!;
@@ -47,6 +48,7 @@ internal static class Hub
         Voice = new VoiceService();
         Call = new CallService();
         Spotify = new SpotifyService();
+        Discord = new DiscordService();
         Dock = new DockService();
         Start = new StartMenuService();
         Clips = new ClipboardService();
@@ -56,6 +58,7 @@ internal static class Hub
 
         _ = Media.InitAsync();
         _ = Weather.StartAsync();
+        Discord.Start();                                     // só faz algo se você já conectou o Discord
         // Google Agenda só é conectado quando alguém precisa (economiza RAM: as bibliotecas do Google são pesadas)
     }
 
