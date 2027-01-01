@@ -12,7 +12,8 @@
       <StackPanel x:Name="Buttons" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
         <Button x:Name="MuteBtn" Style="{StaticResource PillButton}" Click="Mute_Click"/>
         <Button x:Name="DeafBtn" Style="{StaticResource PillButton}" Margin="6,0,0,0" Click="Deaf_Click"/>
-        <Button x:Name="LeaveBtn" Style="{StaticResource PillButton}" Content="Sair do canal" Margin="6,0,0,0" Click="Leave_Click"/>
+        <Button x:Name="CameraBtn" Style="{StaticResource PillButton}" Content="Câmera" Margin="6,0,0,0" Click="Camera_Click" ToolTip="Ligar ou desligar a sua câmera"/>
+        <Button x:Name="LeaveBtn" Style="{StaticResource PillButton}" Background="#C23B3B" Content="Sair" Margin="6,0,0,0" Click="Leave_Click"/>
       </StackPanel>
     </Grid>
     <TextBlock x:Name="StatusText" Grid.Row="1" Opacity="0.7" FontSize="11.5" TextWrapping="Wrap" Margin="2,6,0,2"/>

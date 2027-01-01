@@ -91,6 +91,12 @@
 
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>
+        <TextBlock Text="Abas" Style="{StaticResource SectionTitle}"/>
+        <CheckBox x:Name="HoverChk" Content="Trocar de aba só passando o mouse" Checked="Option_Changed" Unchecked="Option_Changed"/>
+        <Button Style="{StaticResource PillButton}" Content="Mudar a ordem das abas" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenTabs_Click"/>
+
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>
         <TextBlock Text="Ignorar ao detectar apps abertos" Style="{StaticResource SectionTitle}"/>
         <TextBox x:Name="IgnoreBox" LostFocus="Ignore_LostFocus" ToolTip="Nomes de processo separados por vírgula"/>
 

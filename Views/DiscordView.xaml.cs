@@ -40,6 +40,7 @@ public partial class DiscordView : UserControl, IIslandView
 
         Buttons.Visibility = d.IsOnline ? Visibility.Visible : Visibility.Collapsed;
         LeaveBtn.Visibility = d.InChannel ? Visibility.Visible : Visibility.Collapsed;
+        CameraBtn.Visibility = d.InChannel && d.CanUseCamera ? Visibility.Visible : Visibility.Collapsed;
         Toggle(MuteBtn, d.Muted, "Ativar microfone", "Mutar");
         Toggle(DeafBtn, d.Deafened, "Voltar a ouvir", "Ensurdecer");
 
@@ -92,5 +93,6 @@ public partial class DiscordView : UserControl, IIslandView
 
     async void Mute_Click(object sender, RoutedEventArgs e) => await Hub.Discord.ToggleMuteAsync();
     async void Deaf_Click(object sender, RoutedEventArgs e) => await Hub.Discord.ToggleDeafAsync();
+    async void Camera_Click(object sender, RoutedEventArgs e) => await Hub.Discord.ToggleCameraAsync();
     async void Leave_Click(object sender, RoutedEventArgs e) => await Hub.Discord.LeaveAsync();
 }

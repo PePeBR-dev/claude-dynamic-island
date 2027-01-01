@@ -20,6 +20,7 @@ public partial class SettingsView : UserControl, IIslandView
     }
 
     void OpenAi_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.ShowSubPage("ai");
+    void OpenTabs_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.ShowSubPage("tabs");
     void OpenVoice_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.ShowSubPage("voice");
 
     void LoadValues()
@@ -35,6 +36,7 @@ public partial class SettingsView : UserControl, IIslandView
         MusicPillChk.IsChecked = s.MusicInPill;
         FullscreenChk.IsChecked = s.HideInFullscreen;
         ClipsChk.IsChecked = s.ClipboardHistory;
+        HoverChk.IsChecked = s.TabsOnHover;
         AutoStart.IsChecked = Hub.IsStartupEnabled();
         ModeAuto.IsChecked = s.HideMode == HideMode.Auto;
         ModeVisible.IsChecked = s.HideMode == HideMode.AlwaysVisible;
@@ -107,6 +109,7 @@ public partial class SettingsView : UserControl, IIslandView
         s.MusicInPill = MusicPillChk.IsChecked == true;
         s.HideInFullscreen = FullscreenChk.IsChecked == true;
         s.ClipboardHistory = ClipsChk.IsChecked == true;
+        s.TabsOnHover = HoverChk.IsChecked == true;
         s.Save();
         Hub.Clips.Apply();
         Hub.SetStartup(AutoStart.IsChecked == true);
