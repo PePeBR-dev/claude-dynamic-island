@@ -16,12 +16,12 @@ O Windows pode avisar que não conhece o programa, porque ele não tem assinatur
 | Aba | O que faz |
 |---|---|
 | 🎵 Música | Botão **＋** adiciona a música que está tocando a uma playlist do Spotify. Capa, título, play/pause/próxima/anterior, barra de progresso, volume geral, hora e data. Usa a sessão de mídia do Windows → funciona com **Spotify** (app ou web), YouTube etc., sem chave de API |
-| 🔊 Volume | Volume geral + **um slider por app** (Chrome, Spotify, jogos…) com botão de mudo |
+| 🔊 Volume | Volume geral + **um slider por app** (Chrome, Spotify, jogos…) com botão de mudo, e escolha da saída de som (alto-falante, fone, headset, TV) |
 | 📅 Agenda | Calendário do mês, relógio grande, clima e eventos do **Google Agenda** |
 | 💬 Chat | Chat com streaming (Claude, ChatGPT, Gemini ou Groq). **Botão de microfone 🎙️**: clique, fale, fique em silêncio — ele transcreve e responde. Opcionalmente envia contexto (música, agenda, clima, desempenho) |
 | ✦ IAs | Conecta Claude, ChatGPT, Gemini e Groq, escolhe o modo (automático grátis ou uma IA fixa), testa a IA e ajusta a voz |
 | 📊 PC | CPU, RAM, GPU, disco, download e upload em tempo real |
-| 🎧 Discord | Canal de voz atual, quem está nele e quem está falando, com botões de mutar, ensurdecer e sair. Aparece depois de conectar |
+| 🎧 Discord | Canal de voz atual, quem está nele e quem está falando, com botões de mutar, ensurdecer, câmera e sair. Aparece depois de conectar |
 | ⚙️ Config | API key, cidade do clima, modo de visibilidade, iniciar com o Windows, Google |
 
 ## Comandos por voz ou texto ("abra o Spotify e toque minhas curtidas")
