@@ -22,6 +22,8 @@ public sealed class AppSettings
     /// <summary>Chave da Google Weather API (Google Cloud), protegida com DPAPI. Vazia = usa o Open-Meteo.</summary>
     public string GoogleWeatherKeyProtected { get; set; } = "";
     public bool PreferSpotify { get; set; } = true;
+    /// <summary>Só Spotify e YouTube Music aparecem na música; vídeos e outros sons são ignorados.</summary>
+    public bool OnlyMusicApps { get; set; }
     /// <summary>Mostra a música tocando na ilha fechada e um aviso rápido ao trocar de faixa.</summary>
     public bool MusicInPill { get; set; } = true;
     /// <summary>Some por completo enquanto um jogo ou vídeo está em tela cheia.</summary>
@@ -100,9 +102,11 @@ public sealed class AppSettings
 
     // ---------- Abas ----------
     /// <summary>Parar o mouse em cima de uma aba já abre, sem clicar.</summary>
-    public bool TabsOnHover { get; set; } = true;
+    public bool TabsOnHover { get; set; }
     /// <summary>Ordem escolhida das abas (vazia = original).</summary>
     public List<string> TabOrder { get; set; } = new();
+    /// <summary>Abas que você escondeu.</summary>
+    public List<string> HiddenTabs { get; set; } = new();
 
     // ---------- Copiados e pastas ----------
     /// <summary>Guarda (só na memória) o que você copia, para a aba Copiados.</summary>

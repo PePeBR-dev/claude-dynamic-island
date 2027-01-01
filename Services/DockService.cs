@@ -522,13 +522,18 @@ internal sealed class DockService
         public List<IntPtr> Wins = new();
     }
 
-    public void Refresh()
+    int _seenHash, _skipped;
+
+    /// <param name="force">Falso = só remonta se as janelas mudaram (ou a cada ~10 s, para ícones e apps desinstalados).</param>
+    public void Refresh(bool force = true)
     {
         var fg = D.GetForegroundWindow();
         FullscreenActive = IsFullscreen(fg);
 
         var groups = new Dictionary<string, Group>();
         var seen = new List<string>();
+        var hash = new HashCode();
+        hash.Add(fg);
 
         Native.EnumWindows((h, _) =>
         {
@@ -536,6 +541,8 @@ internal sealed class DockService
 
             var exe = PathOf(pid);
             var title = TitleOf(h);
+            hash.Add(h);
+            hash.Add(title);
             string key;
             bool uwp = exe != null && exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase);
             if (uwp) key = "uwp:" + title.ToLowerInvariant();
@@ -550,6 +557,11 @@ internal sealed class DockService
             g.Wins.Add(h);
             return true;
         }, IntPtr.Zero);
+
+        int now = hash.ToHashCode();
+        if (!force && now == _seenHash && ++_skipped < 12) return;
+        _seenHash = now;
+        _skipped = 0;
 
         // ---- monta a lista desejada: Iniciar, fixados, depois os outros em ordem de aparição
         var desired = new List<DockItem> { _start };
