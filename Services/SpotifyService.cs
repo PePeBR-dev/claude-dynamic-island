@@ -202,6 +202,34 @@ public sealed class SpotifyService
         return new SpotifyTrack(uri, name, artist);
     }
 
+    /// <summary>Endereço da capa da música (vazio se não achar). Usado quando o Windows não entrega a capa.</summary>
+    public async Task<string> CoverAsync(string title, string artist)
+    {
+        var (status, body) = await CallAsync(HttpMethod.Get, "/me/player/currently-playing");
+        if (status == HttpStatusCode.OK && !string.IsNullOrWhiteSpace(body))
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("item", out var item) && CoverOf(item, title) is { Length: > 0 } url) return url;
+        }
+
+        // pausada há muito tempo, ou a conta ainda está na música anterior: procura pelo nome
+        var q = Uri.EscapeDataString($"track:\"{title}\" artist:\"{artist}\"");
+        (status, body) = await CallAsync(HttpMethod.Get, $"/search?type=track&limit=5&q={q}");
+        if (status != HttpStatusCode.OK) return "";
+        using var found = JsonDocument.Parse(body);
+        if (!found.RootElement.TryGetProperty("tracks", out var t) || !t.TryGetProperty("items", out var items)) return "";
+        foreach (var i in items.EnumerateArray())
+            if (CoverOf(i, title) is { Length: > 0 } url) return url;
+        return "";
+    }
+
+    static string CoverOf(JsonElement track, string title) =>
+        track.ValueKind == JsonValueKind.Object &&
+        track.TryGetProperty("name", out var n) && string.Equals(n.GetString(), title, StringComparison.OrdinalIgnoreCase) &&
+        track.TryGetProperty("album", out var album) && album.ValueKind == JsonValueKind.Object ? SmallImage(album) : "";
+
+    public static Task<byte[]> DownloadAsync(string url) => Http.GetByteArrayAsync(url);
+
     /// <summary>Playlists que você pode editar (suas ou colaborativas).</summary>
     public async Task<List<SpotifyPlaylist>> PlaylistsAsync(bool force = false)
     {

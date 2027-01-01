@@ -21,8 +21,10 @@ O Windows pode avisar que não conhece o programa, porque ele não tem assinatur
 | 💬 Chat | Chat com streaming (Claude, ChatGPT, Gemini ou Groq). **Botão de microfone 🎙️**: clique, fale, fique em silêncio — ele transcreve e responde. Opcionalmente envia contexto (música, agenda, clima, desempenho) |
 | ✦ IAs | Conecta Claude, ChatGPT, Gemini e Groq, escolhe o modo (automático grátis ou uma IA fixa), testa a IA e ajusta a voz |
 | 📊 PC | CPU, RAM, GPU, disco, download e upload em tempo real |
-| 🎧 Discord | Canal de voz atual, quem está nele e quem está falando, com botões de mutar, ensurdecer, câmera e sair. Aparece depois de conectar |
+| 🎧 Discord | Canal de voz atual com a foto de quem está nele, anel verde em quem fala e botões redondos de microfone, fone, câmera e sair. Aparece depois de conectar |
 | ⚙️ Config | API key, cidade do clima, modo de visibilidade, iniciar com o Windows, Google |
+
+Em ⚙️ → *Organizar e esconder abas*, arraste para mudar a ordem e use o olho para esconder. Trocar de aba só passando o mouse é opcional e vem desligado. *Mostrar só Spotify e YouTube Music* faz a música ignorar vídeos do navegador. Se o Windows não entregar a capa, a ilha a busca no Spotify (se estiver conectado).
 
 ## Comandos por voz ou texto ("abra o Spotify e toque minhas curtidas")
 
@@ -94,6 +96,8 @@ Como funciona: a IA responde e, junto, escreve comandos de uma **lista fixa** (a
 2. Na página *OAuth2*, ligue **Public Client**, adicione o Redirect `http://127.0.0.1` e salve.
 3. Copie o **Client ID** dessa mesma página.
 4. Na ilha: ⚙️ → *Discord* → cole o Client ID → **Salvar e conectar** → clique em *Autorizar* na janela que o Discord mostra.
+
+O Discord não informa se a câmera está ligada: a ilha conta os cliques feitos nela, então ligar ou desligar pelo próprio Discord pode deixar o ícone trocado até a próxima chamada. Se o portal disser *nome inválido*, escolha outro nome para o app.
 
 O Discord só libera o controle de voz para o dono do app e para quem ele convidar como testador, então cada pessoa cria o seu. Só funciona com o programa do Discord, não com o site.
 

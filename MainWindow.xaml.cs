@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     const double HotHalfWidth = 140;              // zona de ativação no topo, em torno do centro da tela
 
     readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    static readonly TimeSpan Near = TimeSpan.FromMilliseconds(50), Far = TimeSpan.FromMilliseconds(130);
     readonly DispatcherTimer _slow = new() { Interval = TimeSpan.FromMilliseconds(350) };
     readonly WindowWatcher _watcher = new();
     readonly Dictionary<string, UserControl> _views = new();
@@ -79,7 +80,7 @@ public partial class MainWindow : Window
 
         SizeWindow(PillW + 16, PillH + 4);
         PrepareTabs();
-        TabMusic.IsChecked = true;
+        OpenFirstTab();
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
@@ -144,6 +145,10 @@ public partial class MainWindow : Window
         double x = p.X / _dpi.DpiScaleX;
         double y = p.Y / _dpi.DpiScaleY;
         double cx = SystemParameters.PrimaryScreenWidth / 2;
+
+        // mouse longe do topo e ilha fechada: olha menos vezes, para gastar menos
+        var pace = _state == IslandState.Expanded || y < 320 ? Near : Far;
+        if (_tick.Interval != pace) _tick.Interval = pace;
 
         var mode = Hub.Settings.HideMode;
         bool autoHide = mode == HideMode.AlwaysHidden || (mode == HideMode.Auto && _appOpen);
@@ -484,7 +489,7 @@ public partial class MainWindow : Window
                 "agenda" => new AgendaView(),
                 "weather" => new WeatherView(),
                 "claude" => new ClaudeView(),
-                "tabs" => new SubPage("Ordem das abas", new TabsView(), () => ShowTab("settings")),
+                "tabs" => new SubPage("Organizar abas", new TabsView(), () => ShowTab("settings")),
                 "ai" => new SubPage("Escolher IA", new AiView(), () => ShowTab("settings")),
                 "voice" => new SubPage("Microfone e voz", new VoiceView(), () => ShowTab("settings")),
                 "notifs" => new NotificationsView(),
@@ -512,13 +517,39 @@ public partial class MainWindow : Window
 
     void UpdateDiscordTab()
     {
-        bool on = Hub.Discord.IsLinked;
-        // desconectou com a aba aberta: volta para a música
-        if (!on && TabDiscord.IsChecked == true) TabMusic.IsChecked = true;
-        var show = on ? Visibility.Visible : Visibility.Collapsed;
-        if (TabDiscord.Visibility == show) return;
-        TabDiscord.Visibility = show;
-        MoveTabMark(TabPos(_currentKey));                    // as abas depois dela andaram
+        // desconectou com a aba aberta: volta para a primeira
+        if (!Hub.Discord.IsLinked && TabDiscord.IsChecked == true) OpenFirstTab();
+        ShowHideTabs();
+    }
+
+    void OpenFirstTab() => (ShownTabs().FirstOrDefault(b => b != TabDiscord) ?? TabSettings).IsChecked = true;
+
+    /// <summary>Aba que pode aparecer: a do Discord só depois de conectar.</summary>
+    bool IsAvailable(RadioButton b) => b != TabDiscord || Hub.Discord.IsLinked;
+
+    void ShowHideTabs()
+    {
+        bool changed = false;
+        foreach (var b in Tabs.Children.OfType<RadioButton>())
+        {
+            var show = IsAvailable(b) && !Hub.Settings.HiddenTabs.Contains(KeyOf(b)) ? Visibility.Visible : Visibility.Collapsed;
+            if (b.Visibility == show) continue;
+            b.Visibility = show;
+            changed = true;
+        }
+        if (changed) MoveTabMark(TabPos(_currentKey));       // as abas depois dela andaram
+    }
+
+    /// <summary>Esconde ou mostra uma aba. Falso = é a última à vista, e ela fica.</summary>
+    public bool SetTabHidden(string key, bool hide)
+    {
+        var hidden = Hub.Settings.HiddenTabs;
+        if (hide && ShownTabs().All(b => KeyOf(b) == key)) return false;
+        hidden.Remove(key);
+        if (hide) hidden.Add(key);
+        Hub.Settings.Save();
+        ShowHideTabs();
+        return true;
     }
 
     // ---------- trocar de aba só passando o mouse ----------
@@ -556,7 +587,8 @@ public partial class MainWindow : Window
     static string KeyOf(RadioButton b) => b.Tag as string ?? "";
     List<RadioButton> ShownTabs() => Tabs.Children.OfType<RadioButton>().Where(b => b.Visibility == Visibility.Visible).ToList();
 
-    public string[] TabKeys() => ShownTabs().Select(KeyOf).ToArray();
+    /// <summary>Todas as abas na ordem atual, também as escondidas.</summary>
+    public string[] TabKeys() => Tabs.Children.OfType<RadioButton>().Where(IsAvailable).Select(KeyOf).ToArray();
 
     /// <summary>Guarda a ordem escolhida e já arruma as abas. Vazia = ordem original.</summary>
     public void SetTabOrder(IEnumerable<string> keys)

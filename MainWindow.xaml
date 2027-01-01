@@ -116,17 +116,17 @@
             </Border>
             <StackPanel x:Name="Tabs" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
               <RadioButton x:Name="TabMusic"  Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE8D6;" Tag="music"  ToolTip="Música"        Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabVolume" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE767;" Tag="volume" ToolTip="Volume por app" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabAgenda" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE787;" Tag="agenda" ToolTip="Relógio e agenda" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabWeather" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE753;" Tag="weather" ToolTip="Clima dos próximos dias" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabClaude" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE8BD;" Tag="claude" ToolTip="Conversar com a IA" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabNotif"   Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE7E7;" Tag="notifs"  ToolTip="Notificações do Windows" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabClips"   Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE77F;" Tag="clips"   ToolTip="Copiados e pastas" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabWifi"    Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE701;" Tag="wifi"    ToolTip="Wi-Fi: escolher a rede" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabWallpaper" Style="{StaticResource TabImageIcon}" GroupName="tabs" Tag="wallpaper" ToolTip="Wallpaper Engine" Checked="Tab_Checked"/>
-              <RadioButton x:Name="TabStats"  Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE9D2;" Tag="stats"  ToolTip="Desempenho do PC" Checked="Tab_Checked"/>
               <!-- só aparece depois de conectar -->
               <RadioButton x:Name="TabDiscord" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE95B;" Tag="discord" ToolTip="Discord: canal de voz" Checked="Tab_Checked" Visibility="Collapsed"/>
+              <RadioButton x:Name="TabVolume" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE767;" Tag="volume" ToolTip="Volume por app" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabClaude" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE8BD;" Tag="claude" ToolTip="Conversar com a IA" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabNotif"   Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE7E7;" Tag="notifs"  ToolTip="Notificações do Windows" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabWeather" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE753;" Tag="weather" ToolTip="Clima dos próximos dias" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabAgenda" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE787;" Tag="agenda" ToolTip="Relógio e agenda" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabClips"   Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE77F;" Tag="clips"   ToolTip="Copiados e pastas" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabWallpaper" Style="{StaticResource TabImageIcon}" GroupName="tabs" Tag="wallpaper" ToolTip="Wallpaper Engine" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabWifi"    Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE701;" Tag="wifi"    ToolTip="Wi-Fi: escolher a rede" Checked="Tab_Checked"/>
+              <RadioButton x:Name="TabStats"  Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE9D2;" Tag="stats"  ToolTip="Desempenho do PC" Checked="Tab_Checked"/>
             </StackPanel>
 
             <RadioButton x:Name="TabSettings" Grid.Column="2" Style="{StaticResource TabIcon}" GroupName="tabs" Content="&#xE713;" Tag="settings"

@@ -128,7 +128,7 @@ public partial class DockWindow : Window
     {
         if (_dragging) return;
         _svc.KeepTaskbarHidden();
-        _svc.Refresh();
+        _svc.Refresh(force: false);
         AnimateNewApps();
 
         // A barra do Windows é ocultada uma vez; não reescrevemos a work area em loop,

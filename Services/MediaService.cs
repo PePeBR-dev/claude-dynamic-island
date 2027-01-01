@@ -39,6 +39,7 @@ public sealed class MediaService : INotifyPropertyChanged
     static void Ui(Action a) => Application.Current?.Dispatcher.BeginInvoke(a);
 
     readonly List<GlobalSystemMediaTransportControlsSession> _watched = new();
+    readonly HashSet<string> _withAlbum = new();      // programas cuja mídia atual tem álbum
     int _refreshId;
 
     public async Task InitAsync()
@@ -90,13 +91,52 @@ public sealed class MediaService : INotifyPropertyChanged
             }
         }
         catch { }
+        foreach (var s in _watched.ToList()) _ = CheckAlbumAsync(s);
         PickSession();
     }
 
     void OnPlayback(GlobalSystemMediaTransportControlsSession s, object args) => Ui(PickSession);
 
     void OnMedia(GlobalSystemMediaTransportControlsSession s, object args) =>
-        Ui(() => { if (ReferenceEquals(s, _session)) _ = RefreshAsync(); });
+        Ui(() =>
+        {
+            _ = CheckAlbumAsync(s);
+            if (ReferenceEquals(s, _session)) _ = RefreshAsync();
+        });
+
+    static string IdOf(GlobalSystemMediaTransportControlsSession s)
+    {
+        try { return s.SourceAppUserModelId; } catch { return ""; }
+    }
+
+    /// <summary>
+    /// YouTube e YouTube Music chegam pelo mesmo navegador. A diferença: música informa o álbum, vídeo não.
+    /// </summary>
+    async Task CheckAlbumAsync(GlobalSystemMediaTransportControlsSession s)
+    {
+        if (!Hub.Settings.OnlyMusicApps || IsSpotify(s)) return;
+        try
+        {
+            var props = await s.TryGetMediaPropertiesAsync();
+            bool album = !string.IsNullOrWhiteSpace(props.AlbumTitle);
+            if (album ? _withAlbum.Add(IdOf(s)) : _withAlbum.Remove(IdOf(s))) PickSession();
+        }
+        catch { }
+    }
+
+    bool IsMusic(GlobalSystemMediaTransportControlsSession s)
+    {
+        var id = IdOf(s);
+        return IsSpotify(s) || _withAlbum.Contains(id) ||
+               id.Contains("youtube", StringComparison.OrdinalIgnoreCase) && id.Contains("music", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>A opção "só Spotify e YouTube Music" mudou.</summary>
+    public void OnlyMusicChanged()
+    {
+        foreach (var s in _watched.ToList()) _ = CheckAlbumAsync(s);
+        PickSession();
+    }
 
     void PickSession()
     {
@@ -105,10 +145,11 @@ public sealed class MediaService : INotifyPropertyChanged
         {
             GlobalSystemMediaTransportControlsSession? pick = null;
 
-            var spot = Hub.Settings.PreferSpotify ? _watched.FirstOrDefault(IsSpotify) : null;
-            if (spot != null && (IsPlayingNow(spot) || !_watched.Any(IsPlayingNow))) pick = spot;
-            else pick = _watched.FirstOrDefault(IsPlayingNow)
-                        ?? (_session != null && _watched.Contains(_session) ? _session : _watched.FirstOrDefault());
+            var list = Hub.Settings.OnlyMusicApps ? _watched.Where(IsMusic).ToList() : _watched;
+            var spot = Hub.Settings.PreferSpotify ? list.FirstOrDefault(IsSpotify) : null;
+            if (spot != null && (IsPlayingNow(spot) || !list.Any(IsPlayingNow))) pick = spot;
+            else pick = list.FirstOrDefault(IsPlayingNow)
+                        ?? (_session != null && list.Contains(_session) ? _session : list.FirstOrDefault());
 
             bool changed = !ReferenceEquals(pick, _session);
             _session = pick;
@@ -156,9 +197,38 @@ public sealed class MediaService : INotifyPropertyChanged
                 if (id != _refreshId) return;
                 if (art != null) { Art = art; _artKey = key; }
                 else if (key != _artKey) Art = null;  // faixa nova ainda sem capa: não mostra a antiga
+
+                // o Windows às vezes não entrega capa nenhuma: pede ao próprio Spotify, se estiver conectado
+                if (i == 1 && Art == null && hasTitle && IsSpotify(s) && Hub.Spotify.IsConnected)
+                {
+                    art = await SpotifyArtAsync(props.Title, props.Artist ?? "");
+                    if (id != _refreshId) return;
+                    if (art != null) { Art = art; _artKey = key; }
+                }
             }
             catch { /* sessão ocupada ou fechando: tenta de novo */ }
         }
+    }
+
+    static async Task<ImageSource?> SpotifyArtAsync(string title, string artist)
+    {
+        try
+        {
+            var url = await Hub.Spotify.CoverAsync(title, artist);
+            if (url.Length == 0) return null;
+            using var ms = new MemoryStream(await SpotifyService.DownloadAsync(url));
+            return Shrink(BitmapFrame.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad));
+        }
+        catch { return null; }                        // sem internet ou login vencido: fica sem capa, como antes
+    }
+
+    static ImageSource Shrink(BitmapSource bmp)
+    {
+        double scale = 128.0 / Math.Max(bmp.PixelWidth, bmp.PixelHeight);
+        if (scale < 1) bmp = new TransformedBitmap(bmp, new ScaleTransform(scale, scale));
+        var final = new WriteableBitmap(bmp);         // cópia pequena: solta a imagem original da memória
+        final.Freeze();
+        return final;
     }
 
     static async Task<ImageSource?> LoadThumb(Windows.Storage.Streams.IRandomAccessStreamReference reference, bool spotify)
@@ -172,12 +242,7 @@ public sealed class MediaService : INotifyPropertyChanged
             ms.Position = 0;
             BitmapSource bmp = BitmapFrame.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             if (spotify) bmp = CropSpotifyFrame(bmp);
-
-            double scale = 128.0 / Math.Max(bmp.PixelWidth, bmp.PixelHeight);
-            if (scale < 1) bmp = new TransformedBitmap(bmp, new ScaleTransform(scale, scale));
-            var final = new WriteableBitmap(bmp);     // cópia pequena: solta a imagem original da memória
-            final.Freeze();
-            return final;
+            return Shrink(bmp);
         }
         catch { return null; }
     }

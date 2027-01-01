@@ -4,24 +4,39 @@
   <DockPanel>
     <DockPanel DockPanel.Dock="Top" Margin="0,0,6,8">
       <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="Ordem original" FontSize="12" Padding="12,5" Click="Reset_Click"/>
-      <TextBlock Text="Arraste uma aba ou use as setas. A de cima fica primeiro." Opacity="0.6" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="Hint" Text="Segure e arraste para mudar a ordem. O olho esconde a aba." Opacity="0.6" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
       <ItemsControl x:Name="List" Focusable="False" Background="Transparent" MouseMove="List_Move" MouseLeftButtonUp="List_Up" LostMouseCapture="List_Lost">
+        <ItemsControl.ItemContainerStyle>
+          <Style TargetType="ContentPresenter">
+            <Style.Triggers><DataTrigger Binding="{Binding Held}" Value="True"><Setter Property="Panel.ZIndex" Value="1"/></DataTrigger></Style.Triggers>
+          </Style>
+        </ItemsControl.ItemContainerStyle>
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border x:Name="Row" Height="34" CornerRadius="10" Background="#12FFFFFF" Margin="0,0,6,4" Cursor="SizeNS" MouseLeftButtonDown="Row_Down">
-              <DockPanel Margin="12,0,5,0">
-                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70D;" FontSize="10" Width="26" Height="26" Click="Down_Click"
-                        ToolTip="Descer" AutomationProperties.Name="Descer"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="10" Width="26" Height="26" Click="Up_Click"
-                        ToolTip="Subir" AutomationProperties.Name="Subir"/>
-                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15" Opacity="0.75" Width="28" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Border x:Name="Row" Height="34" CornerRadius="10" Background="#12FFFFFF" Margin="0,0,6,4" Cursor="SizeNS" RenderTransform="{Binding Slide}" MouseLeftButtonDown="Row_Down">
+              <DockPanel Margin="12,0,12,0">
+                <TextBlock DockPanel.Dock="Right" Text="&#xE76F;" FontFamily="{StaticResource IconFont}" FontSize="14" Opacity="0.4" VerticalAlignment="Center"/>
+                <Grid DockPanel.Dock="Right" Margin="0,0,8,0">
+                  <Button x:Name="Eye" Style="{StaticResource IconButton}" Content="&#xE7B3;" FontSize="13" Width="28" Height="28" Click="Eye_Click"
+                        ToolTip="Esconder esta aba" AutomationProperties.Name="Esconder"/>
+                  <!-- olho riscado = escondida -->
+                  <Line x:Name="EyeCut" Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center" X1="7" Y1="21" X2="21" Y2="7" Stroke="White" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False" Visibility="Collapsed"/>
+                </Grid>
+                <TextBlock x:Name="Icon" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="15" Opacity="0.75" Width="28" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Border>
             <DataTemplate.Triggers>
-              <DataTrigger Binding="{Binding Held}" Value="True"><Setter TargetName="Row" Property="Background" Value="#33FFFFFF"/></DataTrigger>
+              <DataTrigger Binding="{Binding Off}" Value="True">
+                <Setter TargetName="Icon" Property="Opacity" Value="0.3"/>
+                <Setter TargetName="Label" Property="Opacity" Value="0.4"/>
+                <Setter TargetName="EyeCut" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Eye" Property="ToolTip" Value="Mostrar esta aba"/>
+                <Setter TargetName="Eye" Property="AutomationProperties.Name" Value="Mostrar"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Held}" Value="True"><Setter TargetName="Row" Property="Background" Value="#FF3A3C42"/></DataTrigger>
             </DataTemplate.Triggers>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

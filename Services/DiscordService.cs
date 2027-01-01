@@ -32,6 +32,7 @@ public sealed class DiscordService : INotifyPropertyChanged
     static readonly HttpClient Http = MakeHttp();
 
     // trocáveis nos testes
+    internal static string PipeName = "discord-ipc-";
     internal static string TokenUrl = "https://discord.com/api/v10/oauth2/token";
     internal static Func<bool> DiscordRunning = () =>
         new[] { "Discord", "DiscordPTB", "DiscordCanary" }.Any(n =>
@@ -70,6 +71,8 @@ public sealed class DiscordService : INotifyPropertyChanged
     public bool Deafened { get; private set; }
     /// <summary>O Discord deixou a ilha ligar e desligar a câmera.</summary>
     public bool CanUseCamera { get; private set; }
+    /// <summary>Estimativa: o Discord não informa a câmera, então vale desligada ao entrar e troca a cada clique na ilha.</summary>
+    public bool CameraOn { get; private set; }
     public string LastError { get; private set; } = "";
     public IReadOnlyList<DiscordPerson> People { get; private set; } = Array.Empty<DiscordPerson>();
     public bool IsSpeaking(string id) => _speaking.Contains(id);
@@ -200,7 +203,7 @@ public sealed class DiscordService : INotifyPropertyChanged
         Close();
         for (int i = 0; i < 10; i++)
         {
-            var pipe = new NamedPipeClientStream(".", "discord-ipc-" + i, PipeDirection.InOut, PipeOptions.Asynchronous);
+            var pipe = new NamedPipeClientStream(".", PipeName + i, PipeDirection.InOut, PipeOptions.Asynchronous);
             try { await pipe.ConnectAsync(150, ct); }
             catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException) { pipe.Dispose(); continue; }
             catch { pipe.Dispose(); throw; }
@@ -235,21 +238,30 @@ public sealed class DiscordService : INotifyPropertyChanged
     public Task ToggleMuteAsync() => DoAsync("SET_VOICE_SETTINGS", new { mute = !Muted });
     public Task ToggleDeafAsync() => DoAsync("SET_VOICE_SETTINGS", new { deaf = !Deafened });
     /// <summary>Liga ou desliga. O Discord não informa se a câmera está ligada, só aceita a troca.</summary>
-    public Task ToggleCameraAsync() => DoAsync("TOGGLE_VIDEO", new { });
+    public async Task ToggleCameraAsync()
+    {
+        if (!await DoAsync("TOGGLE_VIDEO", new { })) return;
+        CameraOn = !CameraOn;
+        Changed();
+    }
     public Task LeaveAsync() => DoAsync("SELECT_VOICE_CHANNEL", new { channel_id = (string?)null });
 
-    async Task DoAsync(string cmd, object args)
+    /// <returns>Verdadeiro se o Discord aceitou o comando.</returns>
+    async Task<bool> DoAsync(string cmd, object args)
     {
-        if (!IsOnline) return;
+        if (!IsOnline) return false;
+        bool accepted = false;
         try
         {
             var r = await SendAsync(cmd, args);
+            accepted = true;
             LastError = "";
             if (cmd == "SET_VOICE_SETTINGS") ReadVoiceSettings(r);
             else await RefreshChannelAsync();
         }
         catch (Exception ex) { LastError = Explain(ex); }
         Changed();
+        return accepted;
     }
 
     // ------------------------------------------------------------------
@@ -267,6 +279,7 @@ public sealed class DiscordService : INotifyPropertyChanged
                 var c = await SendAsync("GET_SELECTED_VOICE_CHANNEL", new { });
                 var id = Str(c, "id");
                 if (id != _subscribed) await FollowAsync(id);
+                if (id != ChannelId) CameraOn = false;
                 ChannelId = id;
                 ChannelName = id.Length == 0 ? "" : Str(c, "name") is { Length: > 0 } n ? n : "Chamada";
                 People = ReadPeople(c);
@@ -303,7 +316,8 @@ public sealed class DiscordService : INotifyPropertyChanged
             var hash = Str(u, "avatar");
             var nick = Str(s, "nick");
             list.Add(new DiscordPerson(id, nick.Length > 0 ? nick : DisplayName(u),
-                hash.Length > 0 ? $"https://cdn.discordapp.com/avatars/{id}/{hash}.png?size=64" : "",
+                hash.Length > 0 ? $"https://cdn.discordapp.com/avatars/{id}/{hash}.png?size=128"
+                    : $"https://cdn.discordapp.com/embed/avatars/{(ulong.TryParse(id, out var n) ? (n >> 22) % 6 : 0)}.png",   // sem foto: a padrão do Discord
                 Bool(v, "self_mute") || Bool(v, "mute"), Bool(v, "self_deaf") || Bool(v, "deaf")));
         }
         return list;
@@ -406,6 +420,7 @@ public sealed class DiscordService : INotifyPropertyChanged
         IsOnline = false;
         _subscribed = null;
         ChannelId = ChannelName = "";
+        CameraOn = false;
         People = Array.Empty<DiscordPerson>();
         _speaking.Clear();
         var ex = new IOException(reason);
