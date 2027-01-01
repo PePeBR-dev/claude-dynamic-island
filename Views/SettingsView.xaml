@@ -84,6 +84,7 @@
 
         <CheckBox x:Name="PreferSpotify" Content="Priorizar o Spotify nos controles de música" Margin="0,6,0,0"
                   Checked="Option_Changed" Unchecked="Option_Changed"/>
+        <CheckBox x:Name="OnlyMusicChk" Content="Mostrar só Spotify e YouTube Music (ignorar vídeos)" Checked="Option_Changed" Unchecked="Option_Changed"/>
         <CheckBox x:Name="MusicPillChk" Content="Mostrar a música na ilha fechada" Checked="Option_Changed" Unchecked="Option_Changed"/>
         <CheckBox x:Name="FullscreenChk" Content="Esconder em jogos e vídeos em tela cheia" Checked="Option_Changed" Unchecked="Option_Changed"/>
         <CheckBox x:Name="ClipsChk" Content="Guardar o que eu copio (some ao fechar a ilha)" Checked="Option_Changed" Unchecked="Option_Changed"/>
@@ -93,7 +94,7 @@
         <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>
         <TextBlock Text="Abas" Style="{StaticResource SectionTitle}"/>
         <CheckBox x:Name="HoverChk" Content="Trocar de aba só passando o mouse" Checked="Option_Changed" Unchecked="Option_Changed"/>
-        <Button Style="{StaticResource PillButton}" Content="Mudar a ordem das abas" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenTabs_Click"/>
+        <Button Style="{StaticResource PillButton}" Content="Organizar e esconder abas" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenTabs_Click"/>
 
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel>

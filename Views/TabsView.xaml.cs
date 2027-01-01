@@ -5,6 +5,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace ClaudeIsland.Views;
 
@@ -15,12 +18,18 @@ public sealed class TabRow : INotifyPropertyChanged
     public string Key { get; }
     public string Name { get; }
     public string Glyph { get; }
+    /// <summary>Deslocamento na tela: segue o mouse enquanto arrasta e desliza ao trocar de lugar.</summary>
+    public TranslateTransform Slide { get; } = new();
     bool _held;
     public bool Held { get => _held; set { _held = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Held))); } }
+
+    bool _off;
+    public bool Off { get => _off; set { _off = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Off))); } }
 
     public TabRow(string key)
     {
         Key = key;
+        _off = Hub.Settings.HiddenTabs.Contains(key);
         (Name, Glyph) = key switch
         {
             "music" => ("Música", "\uE8D6"),
@@ -46,13 +55,17 @@ public partial class TabsView : UserControl, IIslandView
 
     const double RowStep = 38;                     // altura da linha + espaço
     readonly ObservableCollection<TabRow> _rows = new();
+    readonly DispatcherTimer _drag = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(15) };
     TabRow? _held;
+    double _grab;                                  // onde a linha foi segurada
 
     public TabsView()
     {
         InitializeComponent();
         List.ItemsSource = _rows;
         Loaded += (_, _) => Fill();
+        Unloaded += (_, _) => EndDrag();
+        _drag.Tick += (_, _) => Follow();
     }
 
     MainWindow? Island => Window.GetWindow(this) as MainWindow;
@@ -74,8 +87,12 @@ public partial class TabsView : UserControl, IIslandView
 
     static TabRow? RowOf(object s) => (s as FrameworkElement)?.DataContext as TabRow;
 
-    void Up_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Move(r, _rows.IndexOf(r) - 1); }
-    void Down_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Move(r, _rows.IndexOf(r) + 1); }
+    void Eye_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is not { } r) return;
+        if (Island?.SetTabHidden(r.Key, !r.Off) == true) r.Off = !r.Off;
+        else Hint.Text = "Pelo menos uma aba precisa ficar à vista.";
+    }
 
     void Reset_Click(object sender, RoutedEventArgs e)
     {
@@ -89,19 +106,49 @@ public partial class TabsView : UserControl, IIslandView
         if (RowOf(sender) is not { } r || !List.CaptureMouse()) return;
         _held = r;
         r.Held = true;
+        _grab = e.GetPosition(List).Y - _rows.IndexOf(r) * RowStep;
+        _drag.Start();
         e.Handled = true;
     }
 
-    void List_Move(object sender, MouseEventArgs e)
+    void List_Move(object sender, MouseEventArgs e) => Follow();
+
+    void Follow()
     {
-        if (_held != null) Move(_held, (int)Math.Floor(e.GetPosition(List).Y / RowStep));
+        if (_held is not { } r) return;
+        // perto da borda, a lista rola sozinha
+        double y = Mouse.GetPosition(Scroller).Y, edge = 26;
+        double push = y < edge ? y - edge : y > Scroller.ActualHeight - edge ? y - (Scroller.ActualHeight - edge) : 0;
+        if (push != 0) Scroller.ScrollToVerticalOffset(Scroller.VerticalOffset + Math.Clamp(push / 4, -7, 7));
+
+        double top = Math.Clamp(Mouse.GetPosition(List).Y - _grab, 0, (_rows.Count - 1) * RowStep);
+        int from = _rows.IndexOf(r), to = (int)Math.Round(top / RowStep);
+        Move(r, to);
+        // quem deu lugar desliza até a posição nova
+        for (int i = Math.Min(from, to); i <= Math.Max(from, to); i++)
+            if (_rows[i] != r) SlideFrom(_rows[i], to > from ? RowStep : -RowStep);
+        r.Slide.BeginAnimation(TranslateTransform.YProperty, null);
+        r.Slide.Y = top - to * RowStep;
+    }
+
+    static void SlideFrom(TabRow row, double y)
+    {
+        row.Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(y, 0, TimeSpan.FromMilliseconds(160))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        });
     }
 
     void List_Up(object sender, MouseButtonEventArgs e) => List.ReleaseMouseCapture();
+    void List_Lost(object sender, MouseEventArgs e) => EndDrag();
 
-    void List_Lost(object sender, MouseEventArgs e)
+    void EndDrag()
     {
-        if (_held != null) _held.Held = false;
+        _drag.Stop();
+        if (_held is not { } r) return;
         _held = null;
+        r.Held = false;
+        SlideFrom(r, r.Slide.Y);                   // encaixa no lugar
+        r.Slide.Y = 0;
     }
 }

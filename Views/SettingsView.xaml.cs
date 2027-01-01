@@ -33,6 +33,7 @@ public partial class SettingsView : UserControl, IIslandView
         GoogleWxBox.Password = s.GoogleWeatherKey;
         GoogleWxStatus.Text = WxStatus();
         PreferSpotify.IsChecked = s.PreferSpotify;
+        OnlyMusicChk.IsChecked = s.OnlyMusicApps;
         MusicPillChk.IsChecked = s.MusicInPill;
         FullscreenChk.IsChecked = s.HideInFullscreen;
         ClipsChk.IsChecked = s.ClipboardHistory;
@@ -106,12 +107,14 @@ public partial class SettingsView : UserControl, IIslandView
         s.ShareContext = ShareCtx.IsChecked == true;
         s.AllowPcActions = PcActionsChk.IsChecked == true;
         s.PreferSpotify = PreferSpotify.IsChecked == true;
+        s.OnlyMusicApps = OnlyMusicChk.IsChecked == true;
         s.MusicInPill = MusicPillChk.IsChecked == true;
         s.HideInFullscreen = FullscreenChk.IsChecked == true;
         s.ClipboardHistory = ClipsChk.IsChecked == true;
         s.TabsOnHover = HoverChk.IsChecked == true;
         s.Save();
         Hub.Clips.Apply();
+        Hub.Media.OnlyMusicChanged();
         Hub.SetStartup(AutoStart.IsChecked == true);
     }
 
