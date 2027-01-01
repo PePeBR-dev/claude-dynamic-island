@@ -1,0 +1,48 @@
+name: Verificar
+on:
+  push:
+    branches: [discord]
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish ClaudeIsland.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -o saida
+      - name: Abrir a ilha e as telas novas
+        shell: pwsh
+        run: |
+          $dir = "$env:APPDATA\ClaudeIsland"; New-Item -ItemType Directory -Force $dir | Out-Null
+          Add-Type -AssemblyName System.Security
+          $b = [Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('teste'), $null, 'CurrentUser')
+          $t = [Convert]::ToBase64String($b)
+          Set-Content "$dir\settings.json" ('{"HideMode":"AlwaysVisible","DiscordClientId":"123","DiscordRefreshProtected":"' + $t + '"}')
+          $p = Start-Process saida\ClaudeIsland.exe -PassThru
+          Start-Sleep 12
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+          Add-Type 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,int x,int y,uint d,UIntPtr e);}'
+          $w = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          function Foto($n) { $i = New-Object Drawing.Bitmap $w.Width, 460; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$pwd\$n.png") }
+          [M]::SetCursorPos($w.Width/2, 200); Start-Sleep 1; [M]::SetCursorPos($w.Width/2, 12); Start-Sleep 3
+          $root = [Windows.Automation.AutomationElement]::RootElement
+          function Aba($id) {
+            $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::AutomationIdProperty), $id
+            $e = $root.FindFirst('Descendants', $c); if (-not $e) { throw "aba $id nao encontrada" }
+            $r = $e.Current.BoundingRectangle; Write-Host $id $r
+            [M]::SetCursorPos($r.X + $r.Width/2, $r.Y + $r.Height/2); Start-Sleep -Milliseconds 300
+            [M]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [M]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep 2
+          }
+          Aba TabDiscord; Foto discord
+          Aba TabSettings; [M]::SetCursorPos($w.Width/2 - 100, 200); Start-Sleep 1
+          [M]::mouse_event(0x800,0,0,[uint32]4294966576,[UIntPtr]::Zero); Start-Sleep 1; Foto config
+          if (Test-Path "$dir\erro.log") { Get-Content "$dir\erro.log"; throw 'a ilha registrou erro' }
+          if ($p.HasExited) { throw 'a ilha fechou sozinha' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos
+          path: '*.png'

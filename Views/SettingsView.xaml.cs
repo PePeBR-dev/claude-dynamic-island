@@ -16,6 +16,7 @@ public partial class SettingsView : UserControl, IIslandView
     {
         InitializeComponent();
         LoadValues();
+        Loaded += (_, _) => UpdateDiscord();      // o Discord pode ter aberto ou fechado desde a última vez
     }
 
     void OpenAi_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.ShowSubPage("ai");
@@ -44,6 +45,8 @@ public partial class SettingsView : UserControl, IIslandView
         StartChk.IsChecked = s.StartMenuEnabled;
         SpotifyIdBox.Text = s.SpotifyClientId;
         UpdateSpotify();
+        DiscordIdBox.Text = s.DiscordClientId;
+        UpdateDiscord();
         UpdateGoogle();
         _ = RefreshGoogleAsync();
         _loading = false;
@@ -167,6 +170,43 @@ public partial class SettingsView : UserControl, IIslandView
     {
         Hub.Spotify.Disconnect();
         UpdateSpotify();
+    }
+
+    void UpdateDiscord()
+    {
+        var d = Hub.Discord;
+        DiscordStatus.Text = d.IsOnline ? $"Conectado como {d.UserName} ✓"
+            : d.LastError.Length > 0 ? "✗ " + d.LastError
+            : d.IsLinked ? "Autorizado ✓ Esperando o Discord abrir."
+            : d.HasClientId ? "Falta autorizar: clique em Salvar e conectar" : "Cole o Client ID do app do Discord";
+        DiscordBtn.Content = d.IsLinked ? "Reconectar" : "Salvar e conectar";
+        DiscordOffBtn.IsEnabled = d.IsLinked;
+    }
+
+    async void Discord_Click(object sender, RoutedEventArgs e)
+    {
+        var id = DiscordIdBox.Text.Trim();
+        if (id != Hub.Settings.DiscordClientId) Hub.Discord.Disconnect();   // o login antigo é de outro app
+        Hub.Settings.DiscordClientId = id;
+        Hub.Settings.Save();
+        DiscordBtn.IsEnabled = DiscordOffBtn.IsEnabled = false;
+        DiscordStatus.Text = "Olhe a janela do Discord e clique em Autorizar (você tem 3 minutos).";
+        var (ok, msg) = await Hub.Discord.ConnectAsync();
+        DiscordBtn.IsEnabled = true;
+        UpdateDiscord();
+        if (!ok) DiscordStatus.Text = "✗ " + msg;
+    }
+
+    void DiscordOff_Click(object sender, RoutedEventArgs e)
+    {
+        Hub.Discord.Disconnect();
+        UpdateDiscord();
+    }
+
+    void DiscordPortal_Click(object sender, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://discord.com/developers/applications") { UseShellExecute = true }); }
+        catch { DiscordStatus.Text = "✗ Abra discord.com/developers/applications no navegador."; }
     }
 
     async void Google_Click(object sender, RoutedEventArgs e)

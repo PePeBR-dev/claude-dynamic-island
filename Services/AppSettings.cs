@@ -52,6 +52,17 @@ public sealed class AppSettings
     /// <summary>ID da playlist aberta quando você pede "abra minha playlist" (vazio = a IA pergunta qual).</summary>
     public string SpotifyDefaultPlaylist { get; set; } = "";
 
+    // ---------- Discord (canal de voz) ----------
+    public string DiscordClientId { get; set; } = "";
+    public string DiscordRefreshProtected { get; set; } = "";
+    public string DiscordAccessProtected { get; set; } = "";
+    public DateTime DiscordExpires { get; set; } = DateTime.MinValue;
+
+    [JsonIgnore]
+    public string DiscordRefresh { get => Unprotect(DiscordRefreshProtected); set => DiscordRefreshProtected = Protect(value); }
+    [JsonIgnore]
+    public string DiscordAccess { get => Unprotect(DiscordAccessProtected); set => DiscordAccessProtected = Protect(value); }
+
     [JsonIgnore]
     public string GoogleWeatherKey
     {

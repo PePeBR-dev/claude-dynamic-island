@@ -73,6 +73,9 @@ public partial class MainWindow : Window
         _mediaDelay.Tick += (_, _) => { _mediaDelay.Stop(); OnMediaSettled(); };
         Hub.Media.PropertyChanged += (_, _) => { _mediaDelay.Stop(); _mediaDelay.Start(); };
 
+        Hub.Discord.PropertyChanged += (_, _) => UpdateDiscordTab();
+        UpdateDiscordTab();
+
         SizeWindow(PillW + 16, PillH + 4);
         TabMusic.IsChecked = true;
 
@@ -485,6 +488,7 @@ public partial class MainWindow : Window
                 "wifi" => new WifiView(),
                 "wallpaper" => new WallpaperView(),
                 "stats" => new StatsView(),
+                "discord" => new DiscordView(),
                 _ => new SettingsView()
             };
             _views[key] = view;
@@ -500,6 +504,14 @@ public partial class MainWindow : Window
             var (w, h) = TargetSize(IslandState.Expanded);
             AnimateSize(w, h, 260);
         }
+    }
+
+    void UpdateDiscordTab()
+    {
+        bool on = Hub.Discord.IsLinked;
+        // desconectou com a aba aberta: volta para a música
+        if (!on && TabDiscord.IsChecked == true) TabMusic.IsChecked = true;
+        TabDiscord.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     int _tabAt = -1;
